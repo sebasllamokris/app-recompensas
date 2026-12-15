@@ -1,0 +1,22 @@
+{
+  "name": "app-recompensas",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/",
+    "icons": "node scripts/gen-icons.mjs"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
+    "dexie": "^4.4.7"
+  }
+}

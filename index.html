@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#1d2b53" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="QuestCoins" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <title>Quest Coins</title>
+  </head>
+  <body>
+    <div id="app">
+      <header id="hud">
+        <div class="hud-coins" id="hud-coins">
+          <span class="coin-spin" aria-hidden="true"></span>
+          <span class="hud-label">COINS</span>
+          <span class="hud-value" id="hud-value">0</span>
+        </div>
+        <button class="hud-btn" id="btn-mute" aria-label="Sonido">SND</button>
+      </header>
+      <main id="screen"></main>
+      <nav id="tabs">
+        <button data-tab="hoy">HOY</button>
+        <button data-tab="shop">SHOP</button>
+        <button data-tab="log">LOG</button>
+        <button data-tab="config">CONFIG</button>
+      </nav>
+    </div>
+    <div id="fx"></div>
+    <div id="modal-root"></div>
+    <div id="fade"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,117 @@
+import Dexie from 'dexie';
+import { PHOTO_TTL_MS, planCapChange, effectiveCap } from './logic.js';
+import { prefs } from './prefs.js';
+
+// Prefijo propio: el origen <usuario>.github.io es compartido con AppGym.
+export const db = new Dexie('recompensas_db');
+
+db.version(1).stores({
+  tasks: '++id',
+  places: '++id',
+  completions: '++id, taskId, timestamp',
+  photos: '++id, expiraEn',
+  rewards: '++id',
+  redemptions: '++id, rewardId, timestamp',
+  eventos: '++id, timestamp', // registro de borrados y cambios sensibles
+});
+
+const SEED_PLACES = ['Gimnasio', 'Facultad', 'Trabajo'];
+const SEED_TASKS = [
+  { nombre: 'Hacer la cama', icono: 'cama', monedas: 5, frecuencia: 'diaria', prueba: 'foto' },
+  { nombre: 'Ordenar la pieza', icono: 'escoba', monedas: 10, frecuencia: 'diaria', prueba: 'foto' },
+  { nombre: 'Lavar la ropa', icono: 'ropa', monedas: 15, frecuencia: 'semanal', prueba: 'foto' },
+  { nombre: 'Estudiar (1 h)', icono: 'libro', monedas: 15, frecuencia: 'diaria', prueba: 'ninguna' },
+  { nombre: 'Ir al gimnasio', icono: 'pesa', monedas: 20, frecuencia: 'diaria', prueba: 'ubicacion', lugar: 'Gimnasio' },
+  { nombre: 'Ir a la facultad', icono: 'facultad', monedas: 10, frecuencia: 'diaria', prueba: 'ubicacion', lugar: 'Facultad' },
+  { nombre: 'Ir a trabajar', icono: 'maletin', monedas: 10, frecuencia: 'diaria', prueba: 'ubicacion', lugar: 'Trabajo' },
+];
+const SEED_REWARDS = [
+  { nombre: 'Helado', icono: 'helado', precioMonedas: 30 },
+  { nombre: 'Comida chatarra', icono: 'hamburguesa', precioMonedas: 50 },
+  { nombre: 'Salir de farra', icono: 'fiesta', precioMonedas: 120 },
+  { nombre: 'Apuesta del día', icono: 'dado', precioMonedas: 60, topeSemanalGs: 37500 },
+];
+
+/** Carga los valores iniciales solo la primera vez. Los lugares no traen coordenadas: se capturan en el teléfono. */
+export async function seedIfNeeded() {
+  if (prefs.get('seeded')) return;
+  await db.transaction('rw', db.tasks, db.places, db.rewards, async () => {
+    if ((await db.tasks.count()) > 0) return;
+    const placeIds = {};
+    for (const nombre of SEED_PLACES) {
+      placeIds[nombre] = await db.places.add({ nombre, lat: null, lng: null, radioMetros: 100 });
+    }
+    for (const { lugar, ...t } of SEED_TASKS) {
+      await db.tasks.add({ ...t, vecesPorSemana: 3, lugarId: lugar ? placeIds[lugar] : null, activa: true });
+    }
+    for (const r of SEED_REWARDS) {
+      await db.rewards.add({ topeSemanalGs: null, ...r });
+    }
+  });
+  prefs.set('seeded', true);
+}
+
+/** Borra las fotos vencidas (48 h). La completion queda; solo se va la imagen. */
+export async function purgeExpiredPhotos(now = Date.now()) {
+  return db.photos.where('expiraEn').belowOrEqual(now).delete();
+}
+
+/** Aplica cambios de tope cuya espera de 7 días ya terminó. */
+export async function applyDueCapChanges(now = Date.now()) {
+  const rewards = await db.rewards.toArray();
+  for (const r of rewards) {
+    if (r.topePendiente && now >= r.topePendiente.aplicaDesde) {
+      await db.rewards.update(r.id, { topeSemanalGs: effectiveCap(r, now), topePendiente: null });
+      await logEvento('tope-aplicado', `${r.nombre}: tope ${r.topePendiente.valor ?? 'sin tope'}`);
+    }
+  }
+}
+
+export async function logEvento(tipo, detalle) {
+  return db.eventos.add({ tipo, detalle, timestamp: Date.now() });
+}
+
+export async function savePhoto(blob) {
+  const now = Date.now();
+  return db.photos.add({ blob, creadaEn: now, expiraEn: now + PHOTO_TTL_MS });
+}
+
+/** Borrar una completion: quita sus monedas del saldo y deja registro. */
+export async function deleteCompletion(c) {
+  await db.transaction('rw', db.completions, db.photos, db.eventos, async () => {
+    await db.completions.delete(c.id);
+    if (c.fotoId) await db.photos.delete(c.fotoId);
+    await logEvento('completion-borrada', `${c.taskNombre} (-${c.monedasOtorgadas} coins)`);
+  });
+}
+
+export async function changeCap(reward, nuevo) {
+  const plan = planCapChange(reward, nuevo);
+  await db.rewards.update(reward.id, { topeSemanalGs: plan.topeSemanalGs, topePendiente: plan.topePendiente });
+  await logEvento('tope-cambio', `${reward.nombre}: ${plan.inmediato ? 'aplicado' : 'programado a 7 días'}`);
+  return plan;
+}
+
+// ---------- Respaldo (sin fotos) ----------
+
+const BACKUP_TABLES = ['tasks', 'places', 'completions', 'rewards', 'redemptions', 'eventos'];
+
+export async function exportBackup() {
+  const data = { app: 'recompensas', version: 1, exportadoEn: new Date().toISOString() };
+  for (const t of BACKUP_TABLES) data[t] = await db.table(t).toArray();
+  data.completions = data.completions.map(({ fotoId, ...c }) => c);
+  return data;
+}
+
+export async function importBackup(data) {
+  if (!data || data.app !== 'recompensas' || data.version !== 1) throw new Error('Archivo no válido');
+  for (const t of BACKUP_TABLES) if (!Array.isArray(data[t])) throw new Error(`Falta "${t}"`);
+  await db.transaction('rw', [...BACKUP_TABLES, 'photos'].map((t) => db.table(t)), async () => {
+    for (const t of BACKUP_TABLES) {
+      await db.table(t).clear();
+      await db.table(t).bulkAdd(data[t]);
+    }
+    await db.photos.clear(); // las fotos no viajan en el respaldo
+  });
+  await logEvento('importacion', `Respaldo del ${data.exportadoEn}`);
+}
