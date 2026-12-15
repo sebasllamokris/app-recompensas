@@ -69,7 +69,7 @@ function stat(label, value, cls) {
 }
 
 function eventLabel(e) {
-  const t = { 'completion-borrada': 'BORRADA', 'tope-cambio': 'TOPE', 'tope-aplicado': 'TOPE APLICADO', importacion: 'IMPORTACIÓN', 'lugar-capturado': 'LUGAR', 'tarea-editada': 'QUEST EDITADA' }[e.tipo] || e.tipo.toUpperCase();
+  const t = { 'completion-borrada': 'BORRADA', 'tope-cambio': 'TOPE', 'tope-aplicado': 'TOPE APLICADO', importacion: 'IMPORTACIÓN', 'lugar-capturado': 'LUGAR', 'tarea-editada': 'QUEST EDITADA', 'item-eliminado': 'ITEM QUITADO' }[e.tipo] || e.tipo.toUpperCase();
   return `${t}: ${e.detalle}`;
 }
 

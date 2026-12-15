@@ -76,7 +76,7 @@ function askAmount(reward, restante) {
     const m = openModal(
       [
         h('h2', { class: 'dlg-title' }, reward.nombre.toUpperCase()),
-        h('p', { class: 'dlg-text' }, `¿Cuánto vas a apostar? Quedan ${formatGs(restante)} del tope de esta semana.`),
+        h('p', { class: 'dlg-text' }, `¿Cuánto vas a gastar en Gs? Quedan ${formatGs(restante)} del tope de esta semana.`),
         input,
         err,
         h('div', { class: 'row' }, [
@@ -92,7 +92,7 @@ function askAmount(reward, restante) {
 
 const ERR = {
   saldo: ['SIN COINS', 'No te alcanza. Completá quests para ganar más.'],
-  tope: ['TOPE SEMANAL', 'Ese monto supera lo que queda del tope de apuestas de esta semana.'],
+  tope: ['TOPE SEMANAL', 'Ese monto supera lo que queda del tope semanal de este item.'],
   monto: ['MONTO INVÁLIDO', 'Ingresá un monto mayor a cero.'],
 };
 

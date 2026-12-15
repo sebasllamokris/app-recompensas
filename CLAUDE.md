@@ -12,7 +12,7 @@ La especificación completa está en [SPEC.md](SPEC.md). Leela antes de cambiar 
   - Service worker y manifest con `scope`/`start_url` = `/app-recompensas/`.
   - Nunca borrar cachés, bases ni claves que no sean las de esta app.
 - **Nada de datos personales en el repo** (es público): ni fotos, ni respaldos `*.backup.json`, ni coordenadas reales. Los lugares se capturan desde el teléfono.
-- **Fricción contra la trampa:** foto solo con cámara en vivo (nunca galería), geocerca con Haversine + precisión ≤ 100 m, límites por frecuencia, sin fechas pasadas, tope semanal de apuestas cuyo aumento/eliminación tarda 7 días.
+- **Fricción contra la trampa:** foto solo con cámara en vivo (nunca galería), geocerca con Haversine + precisión ≤ 100 m, límites por frecuencia, sin fechas pasadas, tope semanal opcional en Gs por item, cuyo aumento/eliminación tarda 7 días. **No hay apuestas en la app** (decisión del usuario: no agregar nada de apuestas).
 - **Saldo = suma de completions − suma de redemptions.** No guardar un saldo suelto.
 - Semana = lunes a domingo en `America/Asuncion` (ver `src/logic.js`).
 - No escribir fuera de esta carpeta (en especial, nada de AppGym).

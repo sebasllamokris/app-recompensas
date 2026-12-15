@@ -125,6 +125,8 @@ El objetivo no es el sistema de monedas en sí: es que darme un gusto requiera h
 
 ## 7. Tope de apuestas (regla dura)
 
+> **Cambio (2026-12-15):** se quitó la recompensa "Apuesta" de la app; no se agrega nada relacionado con apuestas. Queda el mecanismo genérico de tope semanal opcional en Gs por recompensa (con espera de 7 días para subirlo o quitarlo), que sirve por ejemplo para "Shopping".
+
 - Mi tope de apuestas es **150.000 Gs por mes**, aplicado como **37.500 Gs por semana**, que **no se acumulan** (lo que no uso en una semana se pierde). Así no puedo gastarme todo el mes en la primera semana.
 - Al canjear "Apuesta", la app pide el monto en guaraníes y **bloquea el canje** si supera lo que queda del tope semanal, aunque tenga monedas de sobra.
 - Mostrar en la pantalla de la recompensa cuánto queda del tope de la semana.

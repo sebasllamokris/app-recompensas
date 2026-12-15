@@ -25,16 +25,44 @@ const SEED_TASKS = [
   { nombre: 'Ir a la facultad', icono: 'facultad', monedas: 10, frecuencia: 'diaria', prueba: 'ubicacion', lugar: 'Facultad' },
   { nombre: 'Ir a trabajar', icono: 'maletin', monedas: 10, frecuencia: 'diaria', prueba: 'ubicacion', lugar: 'Trabajo' },
 ];
+// Algo material: ropa, calzado, tecnología… Caro a propósito: es un gusto grande.
+const SHOPPING = { nombre: 'Shopping (ropa, calzado, tecno)', icono: 'shopping', precioMonedas: 300 };
+
 const SEED_REWARDS = [
   { nombre: 'Helado', icono: 'helado', precioMonedas: 30 },
   { nombre: 'Comida chatarra', icono: 'hamburguesa', precioMonedas: 50 },
   { nombre: 'Salir de farra', icono: 'fiesta', precioMonedas: 120 },
-  { nombre: 'Apuesta del día', icono: 'dado', precioMonedas: 60, topeSemanalGs: 37500 },
+  SHOPPING,
 ];
+
+// Versión de las semillas. Cada migración cambia los datos ya existentes una sola vez.
+const SEED_VERSION = 3;
+const MIGRATIONS = {
+  // Agrega "Shopping" (si después lo borrás, no vuelve).
+  2: async () => {
+    const existe = (await db.rewards.toArray()).some((r) => r.icono === 'shopping' || /shopping/i.test(r.nombre));
+    if (!existe) await db.rewards.add({ topeSemanalGs: null, ...SHOPPING });
+  },
+  // Se quitan las apuestas de la app. Los canjes pasados quedan en el LOG.
+  3: async () => {
+    const apuestas = (await db.rewards.toArray()).filter((r) => /apuesta/i.test(r.nombre));
+    for (const r of apuestas) {
+      await db.rewards.delete(r.id);
+      await logEvento('item-eliminado', r.nombre);
+    }
+  },
+};
 
 /** Carga los valores iniciales solo la primera vez. Los lugares no traen coordenadas: se capturan en el teléfono. */
 export async function seedIfNeeded() {
-  if (prefs.get('seeded')) return;
+  if (prefs.get('seeded')) {
+    for (let v = (prefs.get('seedVersion') ?? 1) + 1; v <= SEED_VERSION; v++) {
+      await MIGRATIONS[v]?.();
+      prefs.set('seedVersion', v);
+    }
+    return;
+  }
+  prefs.set('seedVersion', SEED_VERSION);
   await db.transaction('rw', db.tasks, db.places, db.rewards, async () => {
     if ((await db.tasks.count()) > 0) return;
     const placeIds = {};

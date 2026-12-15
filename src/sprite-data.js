@@ -205,6 +205,24 @@ cc..cccccccc..cc
 .c....e....a....
 ................`,
 
+  shopping: `
+................
+.......55.......
+......5..5......
+.....5....5.....
+..eeee5ee5eeee..
+..e7eeeeeeeee2..
+..e7eeeeeeeee2..
+..eeeeeaaeeee2..
+..eeeeaaaaeee2..
+..eeeeeaaeeee2..
+..eeeeeeeeeee2..
+..eeeeeeeeeee2..
+..eeeeeeeeeee2..
+..222222222222..
+................
+................`,
+
   dado: `
 ................
 ................
@@ -316,7 +334,7 @@ aaaaaaa99aaaaaaa
 
 /** Íconos elegibles en Configuración. */
 export const TASK_ICONS = ['cama', 'escoba', 'ropa', 'libro', 'pesa', 'facultad', 'maletin', 'estrella', 'check'];
-export const REWARD_ICONS = ['helado', 'hamburguesa', 'fiesta', 'dado', 'regalo', 'estrella', 'coin'];
+export const REWARD_ICONS = ['helado', 'hamburguesa', 'fiesta', 'shopping', 'regalo', 'estrella', 'coin'];
 
 /** Matriz de índices (o -1) de un sprite, tolerante a filas de largo distinto. */
 export function spriteGrid(name) {
