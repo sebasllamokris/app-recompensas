@@ -97,6 +97,42 @@ cc..cccccccc..cc
 ................
 ................`,
 
+  platos: `
+................
+...c.......c....
+..c7c.....c7c...
+...c...c...c....
+.......7........
+..666666666666..
+.67777777777776.
+6777766666677776
+6777666666667776
+6777766666677776
+.67777777777776.
+..666666666666..
+...cccccccccc...
+..cccccccccccc..
+................
+................`,
+
+  joystick: `
+................
+................
+................
+................
+..555555555555..
+.56666666666665.
+566a666666686665
+56aaa6666686c665
+566a66666666e665
+5666666666b66665
+.56666555566665.
+..566655..55665.
+...5555....5555.
+................
+................
+................`,
+
   pesa: `
 ................
 ................
@@ -333,8 +369,8 @@ aaaaaaa99aaaaaaa
 };
 
 /** Íconos elegibles en Configuración. */
-export const TASK_ICONS = ['cama', 'escoba', 'ropa', 'libro', 'pesa', 'facultad', 'maletin', 'estrella', 'check'];
-export const REWARD_ICONS = ['helado', 'hamburguesa', 'fiesta', 'shopping', 'regalo', 'estrella', 'coin'];
+export const TASK_ICONS = ['cama', 'escoba', 'ropa', 'platos', 'libro', 'pesa', 'facultad', 'maletin', 'estrella', 'check'];
+export const REWARD_ICONS = ['helado', 'hamburguesa', 'fiesta', 'joystick', 'shopping', 'regalo', 'estrella', 'coin'];
 
 /** Matriz de índices (o -1) de un sprite, tolerante a filas de largo distinto. */
 export function spriteGrid(name) {

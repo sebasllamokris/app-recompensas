@@ -16,10 +16,14 @@ db.version(1).stores({
 });
 
 const SEED_PLACES = ['Gimnasio', 'Facultad', 'Trabajo'];
+// Chore de la casa: foto de la pileta limpia.
+const LAVAR_PLATOS = { nombre: 'Lavar los platos', icono: 'platos', monedas: 10, frecuencia: 'diaria', prueba: 'foto' };
+
 const SEED_TASKS = [
   { nombre: 'Hacer la cama', icono: 'cama', monedas: 5, frecuencia: 'diaria', prueba: 'foto' },
   { nombre: 'Ordenar la pieza', icono: 'escoba', monedas: 10, frecuencia: 'diaria', prueba: 'foto' },
   { nombre: 'Lavar la ropa', icono: 'ropa', monedas: 15, frecuencia: 'semanal', prueba: 'foto' },
+  LAVAR_PLATOS,
   { nombre: 'Estudiar (1 h)', icono: 'libro', monedas: 15, frecuencia: 'diaria', prueba: 'ninguna' },
   { nombre: 'Ir al gimnasio', icono: 'pesa', monedas: 20, frecuencia: 'diaria', prueba: 'ubicacion', lugar: 'Gimnasio' },
   { nombre: 'Ir a la facultad', icono: 'facultad', monedas: 10, frecuencia: 'diaria', prueba: 'ubicacion', lugar: 'Facultad' },
@@ -28,15 +32,18 @@ const SEED_TASKS = [
 // Algo material: ropa, calzado, tecnología… Caro a propósito: es un gusto grande.
 const SHOPPING = { nombre: 'Shopping (ropa, calzado, tecno)', icono: 'shopping', precioMonedas: 300 };
 
+const VIDEOJUEGOS = { nombre: 'Videojuegos (1 h)', icono: 'joystick', precioMonedas: 40 };
+
 const SEED_REWARDS = [
   { nombre: 'Helado', icono: 'helado', precioMonedas: 30 },
   { nombre: 'Comida chatarra', icono: 'hamburguesa', precioMonedas: 50 },
   { nombre: 'Salir de farra', icono: 'fiesta', precioMonedas: 120 },
+  VIDEOJUEGOS,
   SHOPPING,
 ];
 
 // Versión de las semillas. Cada migración cambia los datos ya existentes una sola vez.
-const SEED_VERSION = 3;
+const SEED_VERSION = 5;
 const MIGRATIONS = {
   // Agrega "Shopping" (si después lo borrás, no vuelve).
   2: async () => {
@@ -50,6 +57,16 @@ const MIGRATIONS = {
       await db.rewards.delete(r.id);
       await logEvento('item-eliminado', r.nombre);
     }
+  },
+  // Agrega la quest "Lavar los platos" (si después la borrás, no vuelve).
+  4: async () => {
+    const existe = (await db.tasks.toArray()).some((t) => /platos/i.test(t.nombre));
+    if (!existe) await db.tasks.add({ ...LAVAR_PLATOS, vecesPorSemana: 3, lugarId: null, activa: true });
+  },
+  // Agrega "Videojuegos" a la SHOP (si después lo borrás, no vuelve).
+  5: async () => {
+    const existe = (await db.rewards.toArray()).some((r) => r.icono === 'joystick' || /videojuego/i.test(r.nombre));
+    if (!existe) await db.rewards.add({ topeSemanalGs: null, ...VIDEOJUEGOS });
   },
 };
 
