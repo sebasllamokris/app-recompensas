@@ -32,7 +32,9 @@ img.sprite { image-rendering: pixelated; image-rendering: crisp-edges; flex: non
 .hidden { display: none !important; }
 
 /* ---------- Layout ---------- */
-#app { display: flex; flex-direction: column; height: 100%; }
+/* position: fixed + inset: 0 ocupa toda la pantalla en iOS standalone (con status bar translúcida
+   height: 100% deja una franja vacía abajo). */
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; }
 #hud {
   flex: none;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -71,7 +73,7 @@ img.sprite { image-rendering: pixelated; image-rendering: crisp-edges; flex: non
 }
 #tabs button {
   font-family: var(--px); font-size: 10px;
-  min-height: 56px; color: var(--c6);
+  min-height: 50px; color: var(--c6);
   border-right: 2px solid var(--c0);
 }
 #tabs button:last-child { border-right: 0; }
@@ -93,10 +95,10 @@ img.sprite { image-rendering: pixelated; image-rendering: crisp-edges; flex: non
 .empty { text-align: center; padding: 48px 12px; border: var(--b) dashed var(--c5); color: var(--c6); }
 
 /* ---------- Tarjetas ---------- */
-.list { display: flex; flex-direction: column; gap: 10px; }
+.list { display: flex; flex-direction: column; gap: 8px; }
 .card {
   display: flex; align-items: center; gap: 12px; width: 100%;
-  text-align: left; padding: 10px 12px; min-height: 68px;
+  text-align: left; padding: 8px 12px; min-height: 60px;
   background: var(--c1);
   border: var(--b) solid var(--c7);
   box-shadow: 4px 4px 0 var(--c5);
