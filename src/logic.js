@@ -61,7 +61,7 @@ export function checkGeofence(place, pos) {
 
 /**
  * Cuántas veces se puede completar una tarea y cuántas lleva en el período actual.
- * frecuencia: 'diaria' | 'semanal' | 'xsemana' (con vecesPorSemana).
+ * frecuencia: 'diaria' | 'xdia' (con vecesPorDia) | 'semanal' | 'xsemana' (con vecesPorSemana).
  * En 'xsemana' además se permite como máximo una por día.
  */
 export function taskStatus(task, completions, now = Date.now()) {
@@ -71,6 +71,10 @@ export function taskStatus(task, completions, now = Date.now()) {
   const todayCount = mine.filter((c) => dayKey(c.timestamp) === today).length;
   const weekCount = mine.filter((c) => weekKey(c.timestamp) === week).length;
 
+  if (task.frecuencia === 'xdia') {
+    const limit = Math.max(1, task.vecesPorDia | 0);
+    return { done: todayCount, limit, period: 'día', available: todayCount < limit };
+  }
   if (task.frecuencia === 'semanal') {
     return { done: weekCount, limit: 1, period: 'semana', available: weekCount < 1 };
   }

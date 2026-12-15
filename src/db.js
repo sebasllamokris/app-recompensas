@@ -16,13 +16,13 @@ db.version(1).stores({
 });
 
 const SEED_PLACES = ['Gimnasio', 'Facultad', 'Trabajo'];
-// Chore de la casa: foto de la pileta limpia.
-const LAVAR_PLATOS = { nombre: 'Lavar los platos', icono: 'platos', monedas: 10, frecuencia: 'diaria', prueba: 'foto' };
+// Chore de la casa: foto de la pileta limpia. Se repite después de cada comida (hasta 3 por día).
+const LAVAR_PLATOS = { nombre: 'Lavar los platos', icono: 'platos', monedas: 10, frecuencia: 'xdia', vecesPorDia: 3, prueba: 'foto' };
 
 const SEED_TASKS = [
   { nombre: 'Hacer la cama', icono: 'cama', monedas: 5, frecuencia: 'diaria', prueba: 'foto' },
   { nombre: 'Ordenar la pieza', icono: 'escoba', monedas: 10, frecuencia: 'diaria', prueba: 'foto' },
-  { nombre: 'Lavar la ropa', icono: 'ropa', monedas: 15, frecuencia: 'semanal', prueba: 'foto' },
+  { nombre: 'Lavar la ropa', icono: 'ropa', monedas: 15, frecuencia: 'xsemana', vecesPorSemana: 2, prueba: 'foto' },
   LAVAR_PLATOS,
   { nombre: 'Estudiar (1 h)', icono: 'libro', monedas: 15, frecuencia: 'diaria', prueba: 'ninguna' },
   { nombre: 'Ir al gimnasio', icono: 'pesa', monedas: 20, frecuencia: 'diaria', prueba: 'ubicacion', lugar: 'Gimnasio' },
@@ -43,7 +43,7 @@ const SEED_REWARDS = [
 ];
 
 // Versión de las semillas. Cada migración cambia los datos ya existentes una sola vez.
-const SEED_VERSION = 5;
+const SEED_VERSION = 6;
 const MIGRATIONS = {
   // Agrega "Shopping" (si después lo borrás, no vuelve).
   2: async () => {
@@ -61,12 +61,22 @@ const MIGRATIONS = {
   // Agrega la quest "Lavar los platos" (si después la borrás, no vuelve).
   4: async () => {
     const existe = (await db.tasks.toArray()).some((t) => /platos/i.test(t.nombre));
-    if (!existe) await db.tasks.add({ ...LAVAR_PLATOS, vecesPorSemana: 3, lugarId: null, activa: true });
+    if (!existe) await db.tasks.add({ vecesPorSemana: 3, ...LAVAR_PLATOS, lugarId: null, activa: true });
   },
   // Agrega "Videojuegos" a la SHOP (si después lo borrás, no vuelve).
   5: async () => {
     const existe = (await db.rewards.toArray()).some((r) => r.icono === 'joystick' || /videojuego/i.test(r.nombre));
     if (!existe) await db.rewards.add({ topeSemanalGs: null, ...VIDEOJUEGOS });
+  },
+  // Lavar los platos: hasta 3 por día. Lavar la ropa: hasta 2 por semana.
+  // Solo si todavía tienen la frecuencia original (no pisa lo que hayas editado a mano).
+  6: async () => {
+    for (const t of await db.tasks.toArray()) {
+      if (/platos/i.test(t.nombre) && t.frecuencia === 'diaria')
+        await db.tasks.update(t.id, { frecuencia: 'xdia', vecesPorDia: 3 });
+      if (/lavar la ropa/i.test(t.nombre) && t.frecuencia === 'semanal')
+        await db.tasks.update(t.id, { frecuencia: 'xsemana', vecesPorSemana: 2 });
+    }
   },
 };
 
@@ -87,7 +97,7 @@ export async function seedIfNeeded() {
       placeIds[nombre] = await db.places.add({ nombre, lat: null, lng: null, radioMetros: 100 });
     }
     for (const { lugar, ...t } of SEED_TASKS) {
-      await db.tasks.add({ ...t, vecesPorSemana: 3, lugarId: lugar ? placeIds[lugar] : null, activa: true });
+      await db.tasks.add({ vecesPorSemana: 3, vecesPorDia: 1, ...t, lugarId: lugar ? placeIds[lugar] : null, activa: true });
     }
     for (const r of SEED_REWARDS) {
       await db.rewards.add({ topeSemanalGs: null, ...r });

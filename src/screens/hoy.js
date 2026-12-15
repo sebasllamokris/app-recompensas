@@ -42,7 +42,9 @@ export async function render(root, app) {
   const list = h('div', { class: 'list' });
   for (const { t, s } of items) {
     const progress =
-      t.frecuencia === 'diaria' ? null : h('span', { class: 'tag' }, `${s.done}/${s.limit} SEM`);
+      t.frecuencia === 'diaria'
+        ? null
+        : h('span', { class: 'tag' }, `${s.done}/${s.limit} ${s.period === 'día' ? 'HOY' : 'SEM'}`);
     const right = s.available
       ? h('div', { class: 'card-right' }, [
           h('span', { class: 'reward' }, `+${t.monedas}`),

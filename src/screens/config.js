@@ -7,7 +7,7 @@ import { prefs } from '../prefs.js';
 import { sfx } from '../sound.js';
 import { h, alertDialog, confirmDialog, openModal, busyDialog, fmtFecha } from '../ui.js';
 
-const FREQ_LABEL = { diaria: 'DIARIA', semanal: 'SEMANAL', xsemana: 'X/SEMANA' };
+const FREQ_LABEL = { diaria: 'DIARIA', xdia: 'X/DÍA', semanal: 'SEMANAL', xsemana: 'X/SEMANA' };
 const PROOF_LABEL = { ninguna: 'SIN PRUEBA', foto: 'FOTO', ubicacion: 'UBICACIÓN', 'foto+ubicacion': 'FOTO+UBIC.' };
 
 export async function render(root, app) {
@@ -102,7 +102,9 @@ export async function render(root, app) {
 }
 
 function freqText(t) {
-  return t.frecuencia === 'xsemana' ? `${t.vecesPorSemana}×SEM` : FREQ_LABEL[t.frecuencia];
+  if (t.frecuencia === 'xsemana') return `${t.vecesPorSemana}×SEM`;
+  if (t.frecuencia === 'xdia') return `${t.vecesPorDia}×DÍA`;
+  return FREQ_LABEL[t.frecuencia];
 }
 
 function section(title, onAdd, rows) {
@@ -193,18 +195,24 @@ function formModal(title, body, onSave, onDelete) {
 // ---------- Tareas ----------
 
 function editTask(task, places, app) {
-  const t = task || { nombre: '', icono: 'estrella', monedas: 10, frecuencia: 'diaria', vecesPorSemana: 3, prueba: 'foto', lugarId: null, activa: true };
+  const t = task || { nombre: '', icono: 'estrella', monedas: 10, frecuencia: 'diaria', vecesPorSemana: 3, vecesPorDia: 2, prueba: 'foto', lugarId: null, activa: true };
   const nombre = h('input', { class: 'input', value: t.nombre, maxlength: 40, placeholder: 'Ej: Hacer la cama' });
   const icon = iconPicker(TASK_ICONS, t.icono);
   const monedas = h('input', { class: 'input', type: 'text', inputmode: 'numeric', value: String(t.monedas) });
-  const freq = select([['diaria', 'Diaria (1 por día)'], ['semanal', 'Semanal (1 por semana)'], ['xsemana', 'X veces por semana']], t.frecuencia);
+  const freq = select(
+    [['diaria', 'Diaria (1 por día)'], ['xdia', 'Varias veces por día'], ['semanal', 'Semanal (1 por semana)'], ['xsemana', 'X veces por semana']],
+    t.frecuencia,
+  );
   const veces = h('input', { class: 'input', type: 'text', inputmode: 'numeric', value: String(t.vecesPorSemana || 3) });
   const vecesField = field('VECES POR SEMANA', veces, 'Máximo una por día.');
+  const vecesDia = h('input', { class: 'input', type: 'text', inputmode: 'numeric', value: String(t.vecesPorDia || 2) });
+  const vecesDiaField = field('VECES POR DÍA', vecesDia, 'Máximo 10. Cada vez pide su propia prueba.');
   const prueba = select([['foto', 'Foto en el momento'], ['ubicacion', 'Ubicación (geocerca)'], ['foto+ubicacion', 'Foto + ubicación'], ['ninguna', 'Sin prueba (mantener apretado)']], t.prueba);
   const lugar = select([['', '— Elegí un lugar —'], ...places.map((p) => [String(p.id), p.nombre])], t.lugarId ? String(t.lugarId) : '');
   const lugarField = field('LUGAR', lugar, places.length ? null : 'Primero creá un lugar en LUGARES.');
   const sync = () => {
     vecesField.classList.toggle('hidden', freq.value !== 'xsemana');
+    vecesDiaField.classList.toggle('hidden', freq.value !== 'xdia');
     lugarField.classList.toggle('hidden', !prueba.value.includes('ubicacion'));
   };
   freq.addEventListener('change', sync);
@@ -218,6 +226,7 @@ function editTask(task, places, app) {
       field('ÍCONO', icon.el),
       field('MONEDAS', monedas, 'No premies lo que ya hacés sin esfuerzo: infla la moneda.'),
       field('FRECUENCIA', freq),
+      vecesDiaField,
       vecesField,
       field('PRUEBA', prueba),
       lugarField,
@@ -229,6 +238,7 @@ function editTask(task, places, app) {
         monedas: intOf(monedas),
         frecuencia: freq.value,
         vecesPorSemana: Math.min(7, Math.max(1, intOf(veces) || 1)),
+        vecesPorDia: Math.min(10, Math.max(1, intOf(vecesDia) || 1)),
         prueba: prueba.value,
         lugarId: prueba.value.includes('ubicacion') ? Number(lugar.value) || null : null,
         activa: t.activa ?? true,
@@ -238,8 +248,8 @@ function editTask(task, places, app) {
       if (data.prueba.includes('ubicacion') && !data.lugarId) return 'Elegí un lugar.';
       if (task) {
         await db.tasks.update(task.id, data);
-        if (task.prueba !== data.prueba || task.monedas !== data.monedas)
-          await logEvento('tarea-editada', `${data.nombre}: ${PROOF_LABEL[data.prueba]}, +${data.monedas}`);
+        if (task.prueba !== data.prueba || task.monedas !== data.monedas || freqText(task) !== freqText(data))
+          await logEvento('tarea-editada', `${data.nombre}: ${PROOF_LABEL[data.prueba]}, +${data.monedas}, ${freqText(data)}`);
       } else await db.tasks.add(data);
       app.rerender();
     },

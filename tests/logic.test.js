@@ -51,6 +51,27 @@ test('frecuencias', () => {
   assert.equal(taskStatus(tres, c, now + DAY_MS).available, true); // mañana, 2/3
 });
 
+test('varias veces por día (lavar los platos)', () => {
+  const now = asu('2026-12-16T21:00:00');
+  const platos = { id: 5, frecuencia: 'xdia', vecesPorDia: 3 };
+  const hechas = [asu('2026-12-16T08:00:00'), asu('2026-12-16T13:00:00')].map((ts) => ({ taskId: 5, timestamp: ts }));
+  assert.deepEqual(
+    { done: taskStatus(platos, hechas, now).done, available: taskStatus(platos, hechas, now).available },
+    { done: 2, available: true },
+  );
+  const tres = [...hechas, { taskId: 5, timestamp: asu('2026-12-16T20:30:00') }];
+  assert.equal(taskStatus(platos, tres, now).available, false);
+  assert.equal(taskStatus(platos, tres, asu('2026-12-17T08:00:00')).available, true); // al otro día se reinicia
+});
+
+test('lavar la ropa: hasta 2 por semana', () => {
+  const ropa = { id: 6, frecuencia: 'xsemana', vecesPorSemana: 2 };
+  const c = [asu('2026-12-14T10:00:00'), asu('2026-12-16T10:00:00')].map((ts) => ({ taskId: 6, timestamp: ts }));
+  assert.equal(taskStatus(ropa, c.slice(0, 1), asu('2026-12-16T09:00:00')).available, true);
+  assert.equal(taskStatus(ropa, c, asu('2026-12-18T10:00:00')).available, false);
+  assert.equal(taskStatus(ropa, c, asu('2026-12-21T10:00:00')).available, true); // semana nueva
+});
+
 test('saldo = completions - redemptions', () => {
   assert.equal(balance([{ monedasOtorgadas: 20 }, { monedasOtorgadas: 5 }], [{ monedasGastadas: 10 }]), 15);
 });
