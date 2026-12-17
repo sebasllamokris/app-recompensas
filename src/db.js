@@ -21,6 +21,9 @@ const LAVAR_PLATOS = { nombre: 'Lavar los platos', icono: 'platos', monedas: 10,
 // Aprobar con 60 % o más cualquier examen. Prueba: foto de la nota o del examen corregido.
 // Hasta 3 por semana (y uno por día), que alcanza para semanas de parciales.
 const EXAMEN = { nombre: 'Examen aprobado (60%+)', icono: 'examen', monedas: 40, frecuencia: 'xsemana', vecesPorSemana: 3, prueba: 'foto' };
+// Ejercicio en general (correr, caminar rápido, entrenar en casa…). Vale menos que ir al gimnasio.
+// Prueba: foto en el momento (por ejemplo la app o el reloj con la actividad terminada).
+const EJERCICIO = { nombre: 'Hacer ejercicio', icono: 'zapatilla', monedas: 10, frecuencia: 'diaria', prueba: 'foto' };
 
 const SEED_TASKS = [
   { nombre: 'Hacer la cama', icono: 'cama', monedas: 5, frecuencia: 'diaria', prueba: 'foto' },
@@ -30,6 +33,7 @@ const SEED_TASKS = [
   { nombre: 'Estudiar (1 h)', icono: 'libro', monedas: 15, frecuencia: 'diaria', prueba: 'ninguna' },
   EXAMEN,
   { nombre: 'Ir al gimnasio', icono: 'pesa', monedas: 20, frecuencia: 'diaria', prueba: 'ubicacion', lugar: 'Gimnasio' },
+  EJERCICIO,
   { nombre: 'Ir a la facultad', icono: 'facultad', monedas: 10, frecuencia: 'diaria', prueba: 'ubicacion', lugar: 'Facultad' },
   { nombre: 'Ir a trabajar', icono: 'maletin', monedas: 10, frecuencia: 'diaria', prueba: 'ubicacion', lugar: 'Trabajo' },
 ];
@@ -47,7 +51,7 @@ const SEED_REWARDS = [
 ];
 
 // Versión de las semillas. Cada migración cambia los datos ya existentes una sola vez.
-const SEED_VERSION = 7;
+const SEED_VERSION = 8;
 const MIGRATIONS = {
   // Agrega "Shopping" (si después lo borrás, no vuelve).
   2: async () => {
@@ -86,6 +90,11 @@ const MIGRATIONS = {
   7: async () => {
     const existe = (await db.tasks.toArray()).some((t) => /examen/i.test(t.nombre));
     if (!existe) await db.tasks.add({ vecesPorDia: 1, ...EXAMEN, lugarId: null, activa: true });
+  },
+  // Agrega la quest "Hacer ejercicio" (si después la borrás, no vuelve).
+  8: async () => {
+    const existe = (await db.tasks.toArray()).some((t) => /ejercicio/i.test(t.nombre));
+    if (!existe) await db.tasks.add({ vecesPorSemana: 3, vecesPorDia: 1, ...EJERCICIO, lugarId: null, activa: true });
   },
 };
 
